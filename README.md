@@ -1,3 +1,19 @@
+# Fork note: Greenheiss / SolarProfit portal (Nov 2026)
+
+The old Greenheiss portal (`inversores-style.greenheiss.com`) is offline. Greenheiss plants are now served from **`inversor.saj-electric.com`** (same eSolar backend, branded "SolarProfit Portal").
+On that portal `monitor/site/getUserPlantList` returns **404** and `getPlantList` returns an empty list for end-user accounts, so the integration could not find the plant.
+This fork falls back to `getPlantList` and then reads the plant UID from `monitor/home/index`. Everything else (plant details, charts, SEC module meter data) works unchanged.
+
+```yaml
+  - platform: saj_esolar
+    username: !secret saj_esolar_username
+    password: !secret saj_esolar_password
+    provider_domain: inversor.saj-electric.com   # without https://
+    provider_path: cloud
+    provider_ssl: False
+    sensors: saj_sec
+```
+
 # !! Important !! 
 **Beta testers needed for 1.6.0, particularly H1 owners**
 
@@ -225,7 +241,7 @@ for example for greenheissen:
   - platform: saj_esolar #greenheissen
     username: USERNAME
     password: Password123
-    provider_domain: inversores-style.greenheiss.com
+    provider_domain: inversor.saj-electric.com  # old domain inversores-style.greenheiss.com is offline (Nov 2026); do not add https://
     provider_path: cloud
     provider_ssl: False
     resources:
@@ -256,7 +272,7 @@ for example for greenheissen:
 - **password**           (*Required*): Password used on the eSolar Portal, we advise you to save it in your secret.yaml.
 - **resources**          (*Required*): This section tells the component which values to display.
 - **sensors**            (*Optional*): saj_sec / h1 # Optional will only work with SAJ Sec Module
-- **provider_domain**    (*Optional*): inverter.reseller.ext # the url of the reseller ex: inversores-style.greenheiss.com
+- **provider_domain**    (*Optional*): inverter.reseller.ext # the domain of the reseller, without https:// (Greenheiss: inversor.saj-electric.com)
 - **provider_path**      (*Optional*): cloud # suffix behide domain 
 - **provider_ssl**       (*Optional*): False # to bypass ssl certficate verification (not advised but needed for greenheiss.com)
 #
