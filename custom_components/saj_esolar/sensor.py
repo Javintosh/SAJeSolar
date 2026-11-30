@@ -56,6 +56,14 @@ def add_years(d, years):
 BASE_URL = 'https://fop.saj-electric.com/saj/login'
 _LOGGER = logging.getLogger(__name__)
 
+
+def _last_value(series):
+    """Return the last non-empty value of a chart series (points in the future are null)."""
+    for value in reversed(series or []):
+        if value not in (None, ""):
+            return value
+    return None
+
 DEVICE_TYPES = {
     "Inverter": 0,
     "Meter": 1,  # TODO: Pending to confirm
@@ -1253,35 +1261,35 @@ class SAJeSolarMeterSensor(SensorEntity):
 
                 # dataCountList, deprecated since use the wrong columns
                 if self._type == 'totalGridPower':
-                    if 'dataCountList' in energy:
-                        if energy["getPlantMeterChartData"]['dataCountList'][3][-1] is not None:
-                            self._state = float(energy["getPlantMeterChartData"]['dataCountList'][3][-1])
+                    if 'dataCountList' in energy.get("getPlantMeterChartData", {}):
+                        if _last_value(energy["getPlantMeterChartData"]['dataCountList'][3]) is not None:
+                            self._state = float(_last_value(energy["getPlantMeterChartData"]['dataCountList'][3]))
                 if self._type == 'totalLoadPower':
-                    if 'dataCountList' in energy:
-                        if energy["getPlantMeterChartData"]['dataCountList'][2][-1] is not None:
-                            self._state = float(energy["getPlantMeterChartData"]['dataCountList'][2][-1])
+                    if 'dataCountList' in energy.get("getPlantMeterChartData", {}):
+                        if _last_value(energy["getPlantMeterChartData"]['dataCountList'][2]) is not None:
+                            self._state = float(_last_value(energy["getPlantMeterChartData"]['dataCountList'][2]))
                 if self._type == 'totalPvgenPower':
-                    if 'dataCountList' in energy:
-                        if energy["getPlantMeterChartData"]['dataCountList'][4][-1] is not None:
-                            self._state = float(energy["getPlantMeterChartData"]['dataCountList'][4][-1])
+                    if 'dataCountList' in energy.get("getPlantMeterChartData", {}):
+                        if _last_value(energy["getPlantMeterChartData"]['dataCountList'][4]) is not None:
+                            self._state = float(_last_value(energy["getPlantMeterChartData"]['dataCountList'][4]))
 
                 #dataCountList, new entities
                 if self._type == 'homeLoadPower':
-                    if 'dataCountList' in energy:
-                        if energy["getPlantMeterChartData"]['dataCountList'][1][-1] is not None:
-                            self._state = float(energy["getPlantMeterChartData"]['dataCountList'][1][-1])
+                    if 'dataCountList' in energy.get("getPlantMeterChartData", {}):
+                        if _last_value(energy["getPlantMeterChartData"]['dataCountList'][1]) is not None:
+                            self._state = float(_last_value(energy["getPlantMeterChartData"]['dataCountList'][1]))
                 if self._type == 'solarLoadPower':
-                    if 'dataCountList' in energy:
-                        if energy["getPlantMeterChartData"]['dataCountList'][2][-1] is not None:
-                            self._state = float(energy["getPlantMeterChartData"]['dataCountList'][2][-1])
+                    if 'dataCountList' in energy.get("getPlantMeterChartData", {}):
+                        if _last_value(energy["getPlantMeterChartData"]['dataCountList'][2]) is not None:
+                            self._state = float(_last_value(energy["getPlantMeterChartData"]['dataCountList'][2]))
                 if self._type == 'exportPower':
-                    if 'dataCountList' in energy:
-                        if energy["getPlantMeterChartData"]['dataCountList'][3][-1] is not None:
-                            self._state = float(energy["getPlantMeterChartData"]['dataCountList'][3][-1])
+                    if 'dataCountList' in energy.get("getPlantMeterChartData", {}):
+                        if _last_value(energy["getPlantMeterChartData"]['dataCountList'][3]) is not None:
+                            self._state = float(_last_value(energy["getPlantMeterChartData"]['dataCountList'][3]))
                 if self._type == 'gridLoadPower':
-                    if 'dataCountList' in energy:
-                        if energy["getPlantMeterChartData"]['dataCountList'][4][-1] is not None:
-                            self._state = float(energy["getPlantMeterChartData"]['dataCountList'][4][-1])
+                    if 'dataCountList' in energy.get("getPlantMeterChartData", {}):
+                        if _last_value(energy["getPlantMeterChartData"]['dataCountList'][4]) is not None:
+                            self._state = float(_last_value(energy["getPlantMeterChartData"]['dataCountList'][4]))
 
                 # getPlantMeterDetailInfo
                 if self._type == 'totalPvEnergy':
